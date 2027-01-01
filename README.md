@@ -33,38 +33,4 @@ Aplikasi mobile berbasis **Flutter** untuk katalog ras kucing dan ulasan komunit
 
 <img src="docs/screenshots/05_supabase_db.jpg" width="760" alt="Supabase Table Editor" />
 
-## Teknologi & Arsitektur
-- **Framework:** Flutter (Dart)
-- **Remote Database:** Supabase (`supabase_flutter`, Cloud PostgreSQL & PostgREST API)
-- **State Management:** Flutter Riverpod 3 (`AsyncNotifierProvider`, `NotifierProvider`, `FutureProvider.family`)
-- **Arsitektur:** Clean Architecture
 
-```text
-lib/
-├── core/
-│   ├── config/supabase_config.dart
-│   ├── theme/app_theme.dart
-│   └── widgets/state_views.dart
-├── features/cat_pedia/
-│   ├── domain/
-│   │   ├── entities/ (cat_breed.dart, breed_review.dart)
-│   │   └── repositories/cat_pedia_repository.dart
-│   ├── data/
-│   │   ├── models/ (cat_breed_model.dart, breed_review_model.dart)
-│   │   ├── datasources/cat_pedia_remote_datasource.dart
-│   │   └── repositories/cat_pedia_repository_impl.dart
-│   └── presentation/
-│       ├── providers/cat_pedia_providers.dart
-│       ├── pages/ (home_page.dart, breed_detail_page.dart, add_breed_page.dart)
-│       └── widgets/ (breed_card.dart, review_tile.dart, add_review_sheet.dart)
-└── main.dart
-```
-
-## Cara Menjalankan
-1. Jalankan skrip `supabase_schema.sql` di SQL Editor Supabase.
-2. Sesuaikan URL dan Publishable Key pada `lib/core/config/supabase_config.dart`.
-3. Jalankan perintah berikut:
-   ```bash
-   flutter pub get
-   flutter run
-   ```
