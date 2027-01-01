@@ -126,6 +126,66 @@ VALUES
     'Kucing domestik lokal dengan daya tahan tubuh kuat. Tidak rewel soal makanan dan mudah dirawat sehari-hari.',
     'https://raw.githubusercontent.com/falixfutureBillionaire/catpedia-flutter-supabase/main/assets/breeds/domestic.jpg',
     true
+  ),
+  (
+    'Sphynx',
+    'Kanada',
+    'Aktif, Ramah, Manja',
+    'Intensif',
+    '10-14 tahun',
+    'Kucing tanpa bulu dengan kulit berkerut lembut. Butuh mandi rutin seminggu sekali untuk membersihkan minyak kulit dan tempat tidur yang hangat.',
+    'https://raw.githubusercontent.com/falixfutureBillionaire/catpedia-flutter-supabase/main/assets/breeds/sphynx.jpg',
+    false
+  ),
+  (
+    'Russian Blue',
+    'Rusia',
+    'Pemalu, Cerdas, Setia',
+    'Mudah',
+    '15-20 tahun',
+    'Berbulu abu-abu perak yang pendek dan padat dengan mata hijau cerah. Cenderung tenang, bersih, dan sangat dekat dengan pemiliknya.',
+    'https://raw.githubusercontent.com/falixfutureBillionaire/catpedia-flutter-supabase/main/assets/breeds/russianblue.jpg',
+    false
+  ),
+  (
+    'Abyssinian',
+    'Ethiopia',
+    'Lincah, Penasaran, Cerdas',
+    'Mudah',
+    '12-15 tahun',
+    'Salah satu ras kucing tertua dengan bulu pendek kecokelatan bercorak ticked. Sangat aktif memanjat dan tidak suka dibiarkan bosan.',
+    'https://raw.githubusercontent.com/falixfutureBillionaire/catpedia-flutter-supabase/main/assets/breeds/abyssinian.jpg',
+    false
+  ),
+  (
+    'Norwegian Forest',
+    'Norwegia',
+    'Tenang, Mandiri, Ramah',
+    'Sedang',
+    '14-16 tahun',
+    'Kucing berbulu tebal tahan cuaca dingin dengan surai lebat di leher dan ekor panjang. Tumbuh besar namun pembawaannya sangat lembut.',
+    'https://raw.githubusercontent.com/falixfutureBillionaire/catpedia-flutter-supabase/main/assets/breeds/norwegian.jpg',
+    false
+  ),
+  (
+    'Turkish Angora',
+    'Turki',
+    'Cerdas, Aktif, Penyayang',
+    'Sedang',
+    '12-18 tahun',
+    'Dikenal dengan bulu putih panjang sehalus sutra dan tubuh ramping. Senang bermain, cepat belajar, dan suka mencari perhatian.',
+    'https://raw.githubusercontent.com/falixfutureBillionaire/catpedia-flutter-supabase/main/assets/breeds/angora.jpg',
+    false
+  ),
+  (
+    'American Shorthair',
+    'Amerika Serikat',
+    'Santai, Ramah, Adaptif',
+    'Mudah',
+    '15-20 tahun',
+    'Kucing berotot dengan corak tabby klasik yang tegas. Umurnya panjang, sehat, dan cocok untuk pemula maupun keluarga.',
+    'https://raw.githubusercontent.com/falixfutureBillionaire/catpedia-flutter-supabase/main/assets/breeds/americanshorthair.jpg',
+    false
   );
 
 INSERT INTO public.breed_reviews (breed_id, author_name, rating, comment)
