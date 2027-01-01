@@ -1,6 +1,6 @@
 # CatPedia
 
-Aplikasi mobile berbasis **Flutter** untuk katalog ras kucing dan ulasan komunitas, terintegrasi dengan remote database **Supabase (PostgreSQL)** menggunakan **Riverpod** dan **Clean Architecture**.
+Aplikasi mobile berbasis **Flutter** untuk melihat ras-ras kucing dan ulasan komunitas, terintegrasi dengan remote database **Supabase (PostgreSQL)**.
 
 ## Identitas Mahasiswa
 | Keterangan | Detail |
