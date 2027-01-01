@@ -13,18 +13,18 @@ Aplikasi mobile berbasis **Flutter** untuk melihat ras-ras kucing dan ulasan kom
 | **Mata Kuliah** | Pemrograman Mobile II |
 | **Dosen Pengampu** | Andri Nugraha Ramdhon, S.Kom., M.Kom. |
 
-## Video Demonstrasi
+## Video Demo
 - **Video Demo (Google Drive):** [Tonton Demo App.mp4](https://drive.google.com/file/d/1Z0WSoeQeRiX6XEu1HD5vty6vlApVxCRA/view?usp=sharing)
 
 ## Fitur Utama
-- **Katalog Ras Kucing:** Mengambil 31+ data ras kucing dari tabel `cat_breeds` di Supabase lengkap dengan foto *full body*, asal, tingkat perawatan, usia, dan karakter.
+- **Menu Ras Kucing:** Mengambil 31+ data ras kucing dari tabel `cat_breeds` di Supabase lengkap dengan foto *full body*, asal, tingkat perawatan, usia, dan karakter.
 - **Pencarian & Filter Dinamis:** Pencarian langsung dari AppBar, toggle favorit, serta filter tingkat perawatan (`Mudah`, `Sedang`, `Intensif`).
 - **Favorit Real-Time:** Menandai atau menghapus favorit langsung ke Supabase dengan *optimistic update*.
 - **Tambah & Hapus Ras:** Formulir tervalidasi untuk menambah ras kucing baru ke `cat_breeds` serta hapus data (*cascade delete*).
 - **Ulasan Komunitas:** Membaca, menulis (dengan rating 1-5), dan menghapus ulasan per ras pada tabel relasional `breed_reviews`.
 - **Loading & Error Handling:** Penanganan status pemuatan dan kesalahan jaringan dengan tombol coba lagi.
 
-## Tangkapan Layar
+## Screenshoot
 | Halaman Utama | Pencarian | Tambah Ras | Detail & Ulasan |
 | :---: | :---: | :---: | :---: |
 | <img src="docs/screenshots/01_home.jpg" width="180" alt="Home" /> | <img src="docs/screenshots/02_search.jpg" width="180" alt="Search" /> | <img src="docs/screenshots/03_add_breed.jpg" width="180" alt="Add Breed" /> | <img src="docs/screenshots/04_detail_reviews.jpg" width="180" alt="Detail & Reviews" /> |
