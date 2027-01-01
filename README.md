@@ -10,7 +10,7 @@ Aplikasi mobile berbasis **Flutter** untuk katalog ras kucing dan ulasan komunit
 | **Kelas** | TIF RM 24B |
 | **Program Studi** | Teknik Informatika |
 | **Universitas** | Universitas Teknologi Bandung |
-| **Mata Kuliah** | Pemrograman Mobile II (IF-024) |
+| **Mata Kuliah** | Pemrograman Mobile II |
 | **Dosen Pengampu** | Andri Nugraha Ramdhon, S.Kom., M.Kom. |
 
 ## Video Demonstrasi
