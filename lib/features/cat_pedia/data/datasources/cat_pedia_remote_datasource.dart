@@ -22,16 +22,13 @@ class CatPediaRemoteDataSource {
           .from('cat_breeds')
           .select()
           .order('created_at', ascending: false);
-
       return (response as List)
-          .map((item) => CatBreedModel.fromJson(item as Map<String, dynamic>))
+          .map((e) => CatBreedModel.fromJson(e as Map<String, dynamic>))
           .toList();
     } on PostgrestException catch (e) {
-      throw RemoteDataException('Gagal memuat katalog ras: ${e.message}');
+      throw RemoteDataException('Gagal memuat data: ${e.message}');
     } catch (_) {
-      throw const RemoteDataException(
-        'Tidak dapat terhubung ke server Supabase. Periksa koneksi internet Anda.',
-      );
+      throw const RemoteDataException('Gagal terhubung. Periksa koneksi internet.');
     }
   }
 
@@ -59,14 +56,11 @@ class CatPediaRemoteDataSource {
           })
           .select()
           .single();
-
       return CatBreedModel.fromJson(response);
     } on PostgrestException catch (e) {
-      throw RemoteDataException('Gagal menyimpan ras baru: ${e.message}');
+      throw RemoteDataException('Gagal menyimpan data: ${e.message}');
     } catch (_) {
-      throw const RemoteDataException(
-        'Gagal mengirim data ke Supabase. Periksa koneksi internet Anda.',
-      );
+      throw const RemoteDataException('Gagal menyimpan. Periksa koneksi internet.');
     }
   }
 
@@ -81,14 +75,11 @@ class CatPediaRemoteDataSource {
           .eq('id', breedId)
           .select()
           .single();
-
       return CatBreedModel.fromJson(response);
     } on PostgrestException catch (e) {
       throw RemoteDataException('Gagal memperbarui favorit: ${e.message}');
     } catch (_) {
-      throw const RemoteDataException(
-        'Gagal memperbarui status favorit di server.',
-      );
+      throw const RemoteDataException('Gagal memperbarui favorit.');
     }
   }
 
@@ -96,9 +87,9 @@ class CatPediaRemoteDataSource {
     try {
       await _client.from('cat_breeds').delete().eq('id', breedId);
     } on PostgrestException catch (e) {
-      throw RemoteDataException('Gagal menghapus ras: ${e.message}');
+      throw RemoteDataException('Gagal menghapus data: ${e.message}');
     } catch (_) {
-      throw const RemoteDataException('Gagal menghapus data dari server.');
+      throw const RemoteDataException('Gagal menghapus data.');
     }
   }
 
@@ -109,18 +100,13 @@ class CatPediaRemoteDataSource {
           .select()
           .eq('breed_id', breedId)
           .order('created_at', ascending: false);
-
       return (response as List)
-          .map(
-            (item) => BreedReviewModel.fromJson(item as Map<String, dynamic>),
-          )
+          .map((e) => BreedReviewModel.fromJson(e as Map<String, dynamic>))
           .toList();
     } on PostgrestException catch (e) {
       throw RemoteDataException('Gagal memuat ulasan: ${e.message}');
     } catch (_) {
-      throw const RemoteDataException(
-        'Tidak dapat memuat ulasan komunitas dari server.',
-      );
+      throw const RemoteDataException('Gagal memuat ulasan.');
     }
   }
 
@@ -141,12 +127,11 @@ class CatPediaRemoteDataSource {
           })
           .select()
           .single();
-
       return BreedReviewModel.fromJson(response);
     } on PostgrestException catch (e) {
       throw RemoteDataException('Gagal mengirim ulasan: ${e.message}');
     } catch (_) {
-      throw const RemoteDataException('Gagal mengirim ulasan ke server.');
+      throw const RemoteDataException('Gagal mengirim ulasan.');
     }
   }
 
@@ -156,7 +141,7 @@ class CatPediaRemoteDataSource {
     } on PostgrestException catch (e) {
       throw RemoteDataException('Gagal menghapus ulasan: ${e.message}');
     } catch (_) {
-      throw const RemoteDataException('Gagal menghapus ulasan dari server.');
+      throw const RemoteDataException('Gagal menghapus ulasan.');
     }
   }
 }

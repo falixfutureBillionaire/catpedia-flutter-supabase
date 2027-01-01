@@ -13,18 +13,16 @@ class BreedDetailPage extends ConsumerWidget {
 
   const BreedDetailPage({super.key, required this.breedId});
 
-  Future<void> _confirmDeleteBreed(
+  Future<void> _confirmDelete(
     BuildContext context,
     WidgetRef ref,
     CatBreed breed,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Hapus Ras Kucing?'),
-        content: Text(
-          'Data "${breed.name}" beserta ulasannya akan dihapus dari database Supabase.',
-        ),
+        title: const Text('Hapus ras ini?'),
+        content: Text('${breed.name} akan dihapus dari daftar.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
@@ -38,23 +36,14 @@ class BreedDetailPage extends ConsumerWidget {
         ],
       ),
     );
-
-    if (confirmed != true) return;
+    if (ok != true) return;
     try {
       await ref.read(catBreedsProvider.notifier).deleteBreed(breed.id);
-      if (context.mounted) {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('"${breed.name}" berhasil dihapus.')),
-        );
-      }
+      if (context.mounted) Navigator.of(context).pop();
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(e.toString()),
-            backgroundColor: Colors.red.shade700,
-          ),
+          SnackBar(content: Text(e.toString())),
         );
       }
     }
@@ -67,11 +56,10 @@ class BreedDetailPage extends ConsumerWidget {
 
     if (breed == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Detail Ras')),
+        appBar: AppBar(),
         body: const EmptyStateView(
-          icon: Icons.pets_rounded,
-          title: 'Data Tidak Tersedia',
-          subtitle: 'Ras kucing ini sudah dihapus atau tidak ditemukan.',
+          title: 'Data tidak ditemukan',
+          subtitle: 'Ras kucing ini sudah dihapus.',
         ),
       );
     }
@@ -79,278 +67,194 @@ class BreedDetailPage extends ConsumerWidget {
     final reviewsAsync = ref.watch(breedReviewsProvider(breed.id));
 
     return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            expandedHeight: 250,
-            pinned: true,
-            backgroundColor: AppTheme.background,
-            actions: [
-              IconButton(
-                onPressed: () async {
-                  try {
-                    await ref
-                        .read(catBreedsProvider.notifier)
-                        .toggleFavorite(breed);
-                  } catch (e) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(e.toString())),
-                      );
-                    }
-                  }
-                },
-                icon: CircleAvatar(
-                  backgroundColor: Colors.white.withValues(alpha: 0.9),
-                  child: Icon(
-                    breed.isFavorite
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
-                    color: breed.isFavorite ? Colors.redAccent : AppTheme.ink,
-                    size: 20,
-                  ),
-                ),
-              ),
-              IconButton(
-                onPressed: () => _confirmDeleteBreed(context, ref, breed),
-                tooltip: 'Hapus ras dari Supabase',
-                icon: CircleAvatar(
-                  backgroundColor: Colors.white.withValues(alpha: 0.9),
-                  child: const Icon(
-                    Icons.delete_outline_rounded,
-                    color: AppTheme.ink,
-                    size: 20,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 6),
-            ],
-            flexibleSpace: FlexibleSpaceBar(
-              background: breed.imageUrl.isNotEmpty
+      appBar: AppBar(
+        title: Text(breed.name),
+        actions: [
+          IconButton(
+            onPressed: () =>
+                ref.read(catBreedsProvider.notifier).toggleFavorite(breed),
+            icon: Icon(
+              breed.isFavorite
+                  ? Icons.favorite_rounded
+                  : Icons.favorite_border_rounded,
+              color: breed.isFavorite ? Colors.redAccent : AppTheme.ink,
+            ),
+          ),
+          IconButton(
+            onPressed: () => _confirmDelete(context, ref, breed),
+            icon: const Icon(Icons.delete_outline_rounded),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: Container(
+              height: 300,
+              width: double.infinity,
+              color: const Color(0xFFF4EFEA),
+              child: breed.imageUrl.isNotEmpty
                   ? Image.network(
                       breed.imageUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Container(
-                        color: AppTheme.primarySoft,
-                        child: const Icon(
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => const Center(
+                        child: Icon(
                           Icons.pets_rounded,
-                          size: 64,
-                          color: AppTheme.primary,
+                          size: 48,
+                          color: AppTheme.muted,
                         ),
                       ),
                     )
-                  : Container(
-                      color: AppTheme.primarySoft,
-                      child: const Icon(
+                  : const Center(
+                      child: Icon(
                         Icons.pets_rounded,
-                        size: 64,
-                        color: AppTheme.primary,
+                        size: 48,
+                        color: AppTheme.muted,
                       ),
                     ),
             ),
           ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 20, 18, 100),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    breed.name,
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.ink,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _InfoPill(
-                          icon: Icons.public_rounded,
-                          label: 'Asal',
-                          value: breed.origin,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _InfoPill(
-                          icon: Icons.spa_rounded,
-                          label: 'Perawatan',
-                          value: breed.careLevel,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _InfoPill(
-                          icon: Icons.cake_rounded,
-                          label: 'Usia',
-                          value: breed.lifespan,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  const Text(
-                    'Karakter & Sifat',
-                    style: TextStyle(
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.ink,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: breed.temperamentList
-                        .map(
-                          (trait) => Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppTheme.primarySoft,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              trait,
-                              style: const TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                                color: AppTheme.primary,
-                              ),
-                            ),
-                          ),
-                        )
-                        .toList(),
-                  ),
-                  const SizedBox(height: 20),
-                  const Text(
-                    'Tentang Ras Ini',
-                    style: TextStyle(
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.ink,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    breed.description,
-                    style: const TextStyle(
-                      fontSize: 14.5,
-                      color: AppTheme.muted,
-                      height: 1.55,
-                    ),
-                  ),
-                  const SizedBox(height: 26),
-                  Row(
-                    children: [
-                      const Expanded(
-                        child: Text(
-                          'Ulasan & Tips Komunitas',
-                          style: TextStyle(
-                            fontSize: 16.5,
-                            fontWeight: FontWeight.w800,
-                            color: AppTheme.ink,
-                          ),
-                        ),
-                      ),
-                      TextButton.icon(
-                        onPressed: () async {
-                          final added = await showModalBottomSheet<bool>(
-                            context: context,
-                            isScrollControlled: true,
-                            backgroundColor: AppTheme.background,
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.vertical(
-                                top: Radius.circular(24),
-                              ),
-                            ),
-                            builder: (_) => AddReviewSheet(
-                              breedId: breed.id,
-                              breedName: breed.name,
-                            ),
-                          );
-                          if (added == true && context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Ulasan berhasil dikirim ke Supabase!',
-                                ),
-                                backgroundColor: AppTheme.secondary,
-                              ),
-                            );
-                          }
-                        },
-                        icon: const Icon(Icons.rate_review_rounded, size: 18),
-                        label: const Text('Tulis Ulasan'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  reviewsAsync.when(
-                    loading: () => const LoadingView(
-                      message: 'Memuat ulasan komunitas...',
-                    ),
-                    error: (error, _) => ErrorRetryView(
-                      message: error.toString(),
-                      onRetry: () =>
-                          ref.invalidate(breedReviewsProvider(breed.id)),
-                    ),
-                    data: (reviews) {
-                      if (reviews.isEmpty) {
-                        return const Card(
-                          child: Padding(
-                            padding: EdgeInsets.all(20),
-                            child: Center(
-                              child: Text(
-                                'Belum ada ulasan. Jadilah yang pertama berbagi tips perawatan!',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(color: AppTheme.muted),
-                              ),
-                            ),
-                          ),
-                        );
-                      }
-
-                      return Column(
-                        children: reviews.map((review) {
-                          return ReviewTile(
-                            review: review,
-                            onDelete: () async {
-                              try {
-                                await ref
-                                    .read(reviewActionsProvider.notifier)
-                                    .removeReview(
-                                      breedId: breed.id,
-                                      reviewId: review.id,
-                                    );
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Ulasan dihapus.'),
-                                    ),
-                                  );
-                                }
-                              } catch (e) {
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text(e.toString())),
-                                  );
-                                }
-                              }
-                            },
-                          );
-                        }).toList(),
-                      );
-                    },
-                  ),
-                ],
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(child: _StatTile(label: 'Asal', value: breed.origin)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _StatTile(label: 'Perawatan', value: breed.careLevel),
               ),
+              const SizedBox(width: 8),
+              Expanded(child: _StatTile(label: 'Usia', value: breed.lifespan)),
+            ],
+          ),
+          const SizedBox(height: 18),
+          const Text(
+            'Karakter',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: AppTheme.ink,
             ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: breed.temperamentList
+                .map(
+                  (trait) => Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppTheme.primarySoft,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      trait,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.primary,
+                      ),
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
+          const SizedBox(height: 18),
+          const Text(
+            'Tentang',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: AppTheme.ink,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            breed.description,
+            style: const TextStyle(
+              fontSize: 14,
+              color: AppTheme.muted,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Ulasan',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.ink,
+                  ),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: () async {
+                  final added = await showModalBottomSheet<bool>(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: AppTheme.background,
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(20),
+                      ),
+                    ),
+                    builder: (_) => AddReviewSheet(
+                      breedId: breed.id,
+                      breedName: breed.name,
+                    ),
+                  );
+                  if (added == true && context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Ulasan terkirim')),
+                    );
+                  }
+                },
+                icon: const Icon(Icons.edit_outlined, size: 17),
+                label: const Text('Tulis'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          reviewsAsync.when(
+            loading: () => const Padding(
+              padding: EdgeInsets.symmetric(vertical: 20),
+              child: LoadingView(),
+            ),
+            error: (err, _) => ErrorRetryView(
+              message: err.toString(),
+              onRetry: () => ref.invalidate(breedReviewsProvider(breed.id)),
+            ),
+            data: (reviews) {
+              if (reviews.isEmpty) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Text(
+                    'Belum ada ulasan.',
+                    style: TextStyle(color: AppTheme.muted),
+                  ),
+                );
+              }
+              return Column(
+                children: reviews
+                    .map(
+                      (r) => ReviewTile(
+                        review: r,
+                        onDelete: () => ref
+                            .read(reviewActionsProvider.notifier)
+                            .removeReview(breedId: breed.id, reviewId: r.id),
+                      ),
+                    )
+                    .toList(),
+              );
+            },
           ),
         ],
       ),
@@ -358,16 +262,11 @@ class BreedDetailPage extends ConsumerWidget {
   }
 }
 
-class _InfoPill extends StatelessWidget {
-  final IconData icon;
+class _StatTile extends StatelessWidget {
   final String label;
   final String value;
 
-  const _InfoPill({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
+  const _StatTile({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -380,8 +279,6 @@ class _InfoPill extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(icon, size: 18, color: AppTheme.primary),
-          const SizedBox(height: 4),
           Text(
             label,
             style: const TextStyle(fontSize: 11, color: AppTheme.muted),

@@ -3,39 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 
 class LoadingView extends StatelessWidget {
-  final String message;
-
-  const LoadingView({super.key, this.message = 'Memuat data dari server...'});
+  const LoadingView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(
-              width: 36,
-              height: 36,
-              child: CircularProgressIndicator(
-                strokeWidth: 3,
-                color: AppTheme.primary,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              message,
-              style: const TextStyle(
-                color: AppTheme.muted,
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
+    return const Center(
+      child: CircularProgressIndicator(strokeWidth: 2.8, color: AppTheme.primary),
     );
   }
 }
@@ -58,43 +31,15 @@ class ErrorRetryView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.red.shade50,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.cloud_off_rounded,
-                size: 40,
-                color: Colors.red.shade600,
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Koneksi Server Bermasalah',
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-                color: AppTheme.ink,
-              ),
-            ),
-            const SizedBox(height: 8),
+            const Icon(Icons.wifi_off_rounded, size: 40, color: AppTheme.muted),
+            const SizedBox(height: 12),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 13.5,
-                color: AppTheme.muted,
-                height: 1.45,
-              ),
+              style: const TextStyle(color: AppTheme.muted, height: 1.4),
             ),
-            const SizedBox(height: 20),
-            ElevatedButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Coba Lagi'),
-            ),
+            const SizedBox(height: 16),
+            ElevatedButton(onPressed: onRetry, child: const Text('Coba lagi')),
           ],
         ),
       ),
@@ -103,13 +48,11 @@ class ErrorRetryView extends StatelessWidget {
 }
 
 class EmptyStateView extends StatelessWidget {
-  final IconData icon;
   final String title;
   final String subtitle;
 
   const EmptyStateView({
     super.key,
-    required this.icon,
     required this.title,
     required this.subtitle,
   });
@@ -122,32 +65,21 @@ class EmptyStateView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: const BoxDecoration(
-                color: AppTheme.primarySoft,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 38, color: AppTheme.primary),
-            ),
-            const SizedBox(height: 16),
+            const Icon(Icons.pets_rounded, size: 36, color: AppTheme.muted),
+            const SizedBox(height: 10),
             Text(
               title,
               style: const TextStyle(
                 fontSize: 16,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: AppTheme.ink,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 13.5,
-                color: AppTheme.muted,
-                height: 1.4,
-              ),
+              style: const TextStyle(fontSize: 13, color: AppTheme.muted),
             ),
           ],
         ),
@@ -162,57 +94,10 @@ class SetupRequiredView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('CatPedia — Setup Supabase')),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 460),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: const BoxDecoration(
-                        color: AppTheme.primarySoft,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.pets_rounded,
-                        size: 42,
-                        color: AppTheme.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Hubungkan ke Supabase',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.ink,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    const Text(
-                      'Isi SUPABASE_URL dan SUPABASE_ANON_KEY di file:\n'
-                      'lib/core/config/supabase_config.dart\n\n'
-                      'Lalu jalankan skrip supabase_schema.sql di SQL Editor Supabase Dashboard.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: AppTheme.muted,
-                        height: 1.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
+      appBar: AppBar(title: const Text('CatPedia')),
+      body: const EmptyStateView(
+        title: 'Konfigurasi belum diisi',
+        subtitle: 'Isi URL dan key Supabase di lib/core/config/supabase_config.dart.',
       ),
     );
   }

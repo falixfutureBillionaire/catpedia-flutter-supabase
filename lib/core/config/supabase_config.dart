@@ -1,9 +1,3 @@
-/// Konfigurasi kredensial remote server Supabase.
-///
-/// Isi [defaultUrl] dan [defaultAnonKey] dengan Project URL serta
-/// Publishable/Anon Key dari Supabase Dashboard -> Project Settings -> API,
-/// atau jalankan dengan:
-/// `flutter run --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...`
 class SupabaseConfig {
   static const String defaultUrl = 'https://iayyptsegzcjtslcoqfa.supabase.co';
   static const String defaultAnonKey =

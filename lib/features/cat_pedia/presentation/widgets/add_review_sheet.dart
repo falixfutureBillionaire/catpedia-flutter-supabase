@@ -20,39 +20,33 @@ class AddReviewSheet extends ConsumerStatefulWidget {
 
 class _AddReviewSheetState extends ConsumerState<AddReviewSheet> {
   final _formKey = GlobalKey<FormState>();
-  final _authorController = TextEditingController();
-  final _commentController = TextEditingController();
+  final _authorCtrl = TextEditingController();
+  final _commentCtrl = TextEditingController();
   int _rating = 5;
   bool _submitting = false;
 
   @override
   void dispose() {
-    _authorController.dispose();
-    _commentController.dispose();
+    _authorCtrl.dispose();
+    _commentCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _submitting = true);
-
     try {
       await ref.read(reviewActionsProvider.notifier).submitReview(
-            breedId: widget.breedId,
-            authorName: _authorController.text.trim(),
-            rating: _rating,
-            comment: _commentController.text.trim(),
-          );
-      if (mounted) {
-        Navigator.of(context).pop(true);
-      }
+        breedId: widget.breedId,
+        authorName: _authorCtrl.text.trim(),
+        rating: _rating,
+        comment: _commentCtrl.text.trim(),
+      );
+      if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(e.toString()),
-            backgroundColor: Colors.red.shade700,
-          ),
+          SnackBar(content: Text(e.toString())),
         );
       }
     } finally {
@@ -62,10 +56,10 @@ class _AddReviewSheetState extends ConsumerState<AddReviewSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final inset = MediaQuery.of(context).viewInsets.bottom;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 16, 20, 20 + bottomInset),
+      padding: EdgeInsets.fromLTRB(20, 14, 20, 20 + inset),
       child: Form(
         key: _formKey,
         child: Column(
@@ -74,97 +68,71 @@ class _AddReviewSheetState extends ConsumerState<AddReviewSheet> {
           children: [
             Center(
               child: Container(
-                width: 42,
+                width: 36,
                 height: 4,
                 decoration: BoxDecoration(
                   color: AppTheme.border,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(8),
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             Text(
-              'Tulis Ulasan untuk ${widget.breedName}',
+              'Ulasan ${widget.breedName}',
               style: const TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
                 color: AppTheme.ink,
               ),
             ),
-            const SizedBox(height: 4),
-            const Text(
-              'Bagikan pengalaman atau tips perawatan ke database komunitas.',
-              style: TextStyle(fontSize: 13, color: AppTheme.muted),
-            ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
             Row(
-              children: [
-                const Text(
-                  'Rating:',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.ink,
+              children: List.generate(5, (i) {
+                final star = i + 1;
+                return IconButton(
+                  onPressed: _submitting ? null : () => setState(() => _rating = star),
+                  icon: Icon(
+                    star <= _rating ? Icons.star_rounded : Icons.star_outline_rounded,
+                    color: Colors.amber.shade700,
+                    size: 28,
                   ),
-                ),
-                const SizedBox(width: 8),
-                ...List.generate(5, (index) {
-                  final star = index + 1;
-                  return IconButton(
-                    onPressed: _submitting
-                        ? null
-                        : () => setState(() => _rating = star),
-                    icon: Icon(
-                      star <= _rating
-                          ? Icons.star_rounded
-                          : Icons.star_outline_rounded,
-                      color: Colors.amber.shade700,
-                      size: 28,
-                    ),
-                    visualDensity: VisualDensity.compact,
-                  );
-                }),
-              ],
+                  visualDensity: VisualDensity.compact,
+                );
+              }),
+            ),
+            const SizedBox(height: 8),
+            TextFormField(
+              controller: _authorCtrl,
+              enabled: !_submitting,
+              decoration: const InputDecoration(labelText: 'Nama'),
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? 'Isi nama dulu' : null,
             ),
             const SizedBox(height: 10),
             TextFormField(
-              controller: _authorController,
-              enabled: !_submitting,
-              decoration: const InputDecoration(
-                labelText: 'Nama Anda',
-                hintText: 'Contoh: Falix Iqbal',
-                prefixIcon: Icon(Icons.person_outline_rounded),
-              ),
-              validator: (v) => (v == null || v.trim().isEmpty)
-                  ? 'Nama tidak boleh kosong'
-                  : null,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _commentController,
+              controller: _commentCtrl,
               enabled: !_submitting,
               maxLines: 3,
               decoration: const InputDecoration(
-                labelText: 'Ulasan / Tips Perawatan',
-                hintText: 'Ceritakan sifat kucing atau tips merawatnya...',
+                labelText: 'Tulis ulasan atau tips',
                 alignLabelWithHint: true,
               ),
-              validator: (v) => (v == null || v.trim().length < 5)
-                  ? 'Tuliskan minimal 5 karakter'
-                  : null,
+              validator: (v) =>
+                  (v == null || v.trim().length < 5) ? 'Minimal 5 karakter' : null,
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
             ElevatedButton(
               onPressed: _submitting ? null : _submit,
               child: _submitting
                   ? const SizedBox(
-                      height: 20,
-                      width: 20,
+                      height: 18,
+                      width: 18,
                       child: CircularProgressIndicator(
-                        strokeWidth: 2.4,
+                        strokeWidth: 2,
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Kirim ke Server'),
+                  : const Text('Kirim'),
             ),
           ],
         ),

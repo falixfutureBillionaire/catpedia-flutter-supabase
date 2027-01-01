@@ -17,25 +17,101 @@ class HomePage extends ConsumerStatefulWidget {
 }
 
 class _HomePageState extends ConsumerState<HomePage> {
-  final _searchController = TextEditingController();
-  static const _filters = ['Semua', 'Favorit', 'Mudah', 'Sedang', 'Intensif'];
+  final _searchCtrl = TextEditingController();
+  bool _searching = false;
+
+  static const _careOptions = ['Semua', 'Mudah', 'Sedang', 'Intensif'];
 
   @override
   void dispose() {
-    _searchController.dispose();
+    _searchCtrl.dispose();
     super.dispose();
   }
 
-  Future<void> _handleToggleFavorite(CatBreed breed) async {
+  void _toggleSearch() {
+    setState(() => _searching = !_searching);
+    if (!_searching) {
+      _searchCtrl.clear();
+      ref.read(searchQueryProvider.notifier).clear();
+    }
+  }
+
+  void _openFilterSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppTheme.background,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => Consumer(
+        builder: (ctx, sheetRef, _) {
+          final current = sheetRef.watch(careFilterProvider);
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppTheme.border,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Tingkat Perawatan',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: _careOptions.map((option) {
+                      final selected = current == option;
+                      return ChoiceChip(
+                        label: Text(
+                          option,
+                          style: TextStyle(
+                            color: selected ? Colors.white : AppTheme.ink,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        selected: selected,
+                        selectedColor: AppTheme.primary,
+                        showCheckmark: false,
+                        onSelected: (_) {
+                          sheetRef.read(careFilterProvider.notifier).select(option);
+                          Navigator.of(ctx).pop();
+                        },
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _toggleFavorite(CatBreed breed) async {
     try {
       await ref.read(catBreedsProvider.notifier).toggleFavorite(breed);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(e.toString()),
-            backgroundColor: Colors.red.shade700,
-          ),
+          SnackBar(content: Text(e.toString())),
         );
       }
     }
@@ -43,256 +119,159 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final allBreedsAsync = ref.watch(catBreedsProvider);
     final filteredAsync = ref.watch(filteredBreedsProvider);
-    final selectedFilter = ref.watch(careFilterProvider);
-    final searchQuery = ref.watch(searchQueryProvider);
-
-    final totalCount = allBreedsAsync.value?.length ?? 0;
-    final favCount =
-        allBreedsAsync.value?.where((b) => b.isFavorite).length ?? 0;
+    final careFilter = ref.watch(careFilterProvider);
+    final favOnly = ref.watch(favoritesOnlyProvider);
+    final hasActiveFilter = careFilter != 'Semua' || favOnly;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: AppTheme.primary,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.pets_rounded,
-                color: Colors.white,
-                size: 20,
-              ),
-            ),
-            const SizedBox(width: 10),
-            const Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'CatPedia',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
-                  ),
-                  Text(
-                    'Katalog Ras Kucing & Komunitas',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w500,
-                      color: AppTheme.muted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            onPressed: () => ref.read(catBreedsProvider.notifier).refresh(),
-            tooltip: 'Muat ulang dari Supabase',
-            icon: const Icon(Icons.refresh_rounded),
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: FloatingActionButton(
         onPressed: () async {
           final added = await Navigator.of(context).push<bool>(
             MaterialPageRoute(builder: (_) => const AddBreedPage()),
           );
           if (added == true && context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Ras kucing baru berhasil disimpan ke Supabase!'),
-                backgroundColor: AppTheme.secondary,
-              ),
+              const SnackBar(content: Text('Ras baru ditambahkan')),
             );
           }
         },
         backgroundColor: AppTheme.primary,
         foregroundColor: Colors.white,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text(
-          'Tambah Ras',
-          style: TextStyle(fontWeight: FontWeight.w700),
-        ),
+        tooltip: 'Tambah ras',
+        child: const Icon(Icons.add_rounded),
       ),
-      body: Column(
-        children: [
-          // Banner statistik & status remote server
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFFD96B27), Color(0xFFE88D48)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+      body: RefreshIndicator(
+        color: AppTheme.primary,
+        onRefresh: () => ref.read(catBreedsProvider.notifier).refresh(),
+        child: CustomScrollView(
+          slivers: [
+            SliverAppBar(
+              floating: true,
+              snap: true,
+              title: _searching
+                  ? TextField(
+                      controller: _searchCtrl,
+                      autofocus: true,
+                      onChanged: (v) =>
+                          ref.read(searchQueryProvider.notifier).setQuery(v),
+                      decoration: const InputDecoration(
+                        hintText: 'Cari ras kucing...',
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        filled: false,
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    )
+                  : const Row(
                       children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFF81F499),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            const Expanded(
-                              child: Text(
-                                'Terhubung ke Supabase Cloud',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          '$totalCount Ras Kucing · $favCount Favorit',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
+                        Icon(Icons.pets_rounded, color: AppTheme.primary, size: 22),
+                        SizedBox(width: 8),
+                        Text('CatPedia'),
                       ],
                     ),
+              actions: [
+                IconButton(
+                  onPressed: _toggleSearch,
+                  tooltip: _searching ? 'Tutup pencarian' : 'Cari',
+                  icon: Icon(
+                    _searching ? Icons.close_rounded : Icons.search_rounded,
                   ),
-                  const Icon(
-                    Icons.cloud_done_rounded,
-                    color: Colors.white,
-                    size: 32,
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // Kolom pencarian
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: TextField(
-              controller: _searchController,
-              onChanged: (value) =>
-                  ref.read(searchQueryProvider.notifier).setQuery(value),
-              decoration: InputDecoration(
-                hintText: 'Cari ras, negara asal, atau sifat...',
-                prefixIcon: const Icon(
-                  Icons.search_rounded,
-                  color: AppTheme.muted,
                 ),
-                suffixIcon: searchQuery.isNotEmpty
-                    ? IconButton(
-                        onPressed: () {
-                          _searchController.clear();
-                          ref.read(searchQueryProvider.notifier).clear();
-                        },
-                        icon: const Icon(Icons.close_rounded, size: 18),
-                      )
-                    : null,
-              ),
-            ),
-          ),
-
-          // Filter chips
-          SizedBox(
-            height: 52,
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              scrollDirection: Axis.horizontal,
-              itemCount: _filters.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                final label = _filters[index];
-                final isSelected = selectedFilter == label;
-                return ChoiceChip(
-                  label: Text(
-                    label,
-                    style: TextStyle(
-                      color: isSelected ? Colors.white : AppTheme.ink,
+                if (!_searching) ...[
+                  IconButton(
+                    onPressed: () =>
+                        ref.read(favoritesOnlyProvider.notifier).toggle(),
+                    tooltip: 'Favorit',
+                    icon: Icon(
+                      favOnly
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                      color: favOnly ? Colors.redAccent : AppTheme.ink,
                     ),
                   ),
-                  selected: isSelected,
-                  showCheckmark: false,
-                  onSelected: (_) =>
-                      ref.read(careFilterProvider.notifier).select(label),
-                );
-              },
+                  IconButton(
+                    onPressed: _openFilterSheet,
+                    tooltip: 'Filter perawatan',
+                    icon: Badge(
+                      isLabelVisible: careFilter != 'Semua',
+                      backgroundColor: AppTheme.primary,
+                      child: const Icon(Icons.tune_rounded),
+                    ),
+                  ),
+                ],
+              ],
             ),
-          ),
-
-          // Daftar ras kucing (Loading / Error / Data)
-          Expanded(
-            child: filteredAsync.when(
-              loading: () => const LoadingView(
-                message: 'Mengambil katalog ras kucing dari Supabase...',
+            if (hasActiveFilter)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                  child: Wrap(
+                    spacing: 8,
+                    children: [
+                      if (favOnly)
+                        InputChip(
+                          label: const Text('Favorit'),
+                          onDeleted: () =>
+                              ref.read(favoritesOnlyProvider.notifier).reset(),
+                        ),
+                      if (careFilter != 'Semua')
+                        InputChip(
+                          label: Text('Perawatan: $careFilter'),
+                          onDeleted: () =>
+                              ref.read(careFilterProvider.notifier).select('Semua'),
+                        ),
+                    ],
+                  ),
+                ),
               ),
-              error: (error, _) => ErrorRetryView(
-                message: error.toString(),
-                onRetry: () => ref.read(catBreedsProvider.notifier).refresh(),
+            filteredAsync.when(
+              loading: () => const SliverFillRemaining(child: LoadingView()),
+              error: (err, _) => SliverFillRemaining(
+                child: ErrorRetryView(
+                  message: err.toString(),
+                  onRetry: () => ref.read(catBreedsProvider.notifier).refresh(),
+                ),
               ),
               data: (breeds) {
                 if (breeds.isEmpty) {
-                  return const EmptyStateView(
-                    icon: Icons.search_off_rounded,
-                    title: 'Ras Kucing Tidak Ditemukan',
-                    subtitle:
-                        'Coba ubah kata kunci pencarian, filter, atau tambahkan ras baru.',
+                  return const SliverFillRemaining(
+                    child: EmptyStateView(
+                      title: 'Tidak ada hasil',
+                      subtitle: 'Coba ubah pencarian atau filter.',
+                    ),
                   );
                 }
 
-                return RefreshIndicator(
-                  color: AppTheme.primary,
-                  onRefresh: () =>
-                      ref.read(catBreedsProvider.notifier).refresh(),
-                  child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-                    itemCount: breeds.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
+                return SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(14, 4, 14, 90),
+                  sliver: SliverGrid(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
+                          childAspectRatio: 0.72,
+                        ),
+                    delegate: SliverChildBuilderDelegate((context, index) {
                       final breed = breeds[index];
                       return BreedCard(
                         breed: breed,
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => BreedDetailPage(breedId: breed.id),
-                            ),
-                          );
-                        },
-                        onToggleFavorite: () => _handleToggleFavorite(breed),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => BreedDetailPage(breedId: breed.id),
+                          ),
+                        ),
+                        onToggleFavorite: () => _toggleFavorite(breed),
                       );
-                    },
+                    }, childCount: breeds.length),
                   ),
                 );
               },
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/app_theme.dart';
 import '../providers/cat_pedia_providers.dart';
 
 class AddBreedPage extends ConsumerStatefulWidget {
@@ -13,54 +12,45 @@ class AddBreedPage extends ConsumerStatefulWidget {
 
 class _AddBreedPageState extends ConsumerState<AddBreedPage> {
   final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
-  final _originController = TextEditingController();
-  final _temperamentController = TextEditingController();
-  final _lifespanController = TextEditingController(text: '12–16 tahun');
-  final _descriptionController = TextEditingController();
-  final _imageUrlController = TextEditingController(
-    text:
-        'https://images.unsplash.com/photo-1519052537078-e6302a4968d4?auto=format&fit=crop&w=800&q=80',
-  );
+  final _nameCtrl = TextEditingController();
+  final _originCtrl = TextEditingController();
+  final _temperamentCtrl = TextEditingController();
+  final _lifespanCtrl = TextEditingController(text: '12-15 tahun');
+  final _descCtrl = TextEditingController();
+  final _imageCtrl = TextEditingController();
 
   String _careLevel = 'Mudah';
   bool _saving = false;
 
   @override
   void dispose() {
-    _nameController.dispose();
-    _originController.dispose();
-    _temperamentController.dispose();
-    _lifespanController.dispose();
-    _descriptionController.dispose();
-    _imageUrlController.dispose();
+    _nameCtrl.dispose();
+    _originCtrl.dispose();
+    _temperamentCtrl.dispose();
+    _lifespanCtrl.dispose();
+    _descCtrl.dispose();
+    _imageCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
-
     try {
       await ref.read(catBreedsProvider.notifier).addBreed(
-            name: _nameController.text.trim(),
-            origin: _originController.text.trim(),
-            temperament: _temperamentController.text.trim(),
-            careLevel: _careLevel,
-            lifespan: _lifespanController.text.trim(),
-            description: _descriptionController.text.trim(),
-            imageUrl: _imageUrlController.text.trim(),
-          );
-      if (mounted) {
-        Navigator.of(context).pop(true);
-      }
+        name: _nameCtrl.text.trim(),
+        origin: _originCtrl.text.trim(),
+        temperament: _temperamentCtrl.text.trim(),
+        careLevel: _careLevel,
+        lifespan: _lifespanCtrl.text.trim(),
+        description: _descCtrl.text.trim(),
+        imageUrl: _imageCtrl.text.trim(),
+      );
+      if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(e.toString()),
-            backgroundColor: Colors.red.shade700,
-          ),
+          SnackBar(content: Text(e.toString())),
         );
       }
     } finally {
@@ -71,44 +61,37 @@ class _AddBreedPageState extends ConsumerState<AddBreedPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Tambah Ras Kucing')),
+      appBar: AppBar(title: const Text('Tambah Ras')),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(16),
           children: [
-            const Text(
-              'Data yang disimpan akan langsung dikirim ke tabel cat_breeds di Supabase.',
-              style: TextStyle(fontSize: 13.5, color: AppTheme.muted),
-            ),
-            const SizedBox(height: 18),
             TextFormField(
-              controller: _nameController,
+              controller: _nameCtrl,
               enabled: !_saving,
               decoration: const InputDecoration(
-                labelText: 'Nama Ras Kucing',
+                labelText: 'Nama ras',
                 hintText: 'Contoh: Munchkin',
               ),
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             TextFormField(
-              controller: _originController,
+              controller: _originCtrl,
               enabled: !_saving,
               decoration: const InputDecoration(
-                labelText: 'Negara Asal',
+                labelText: 'Asal',
                 hintText: 'Contoh: Amerika Serikat',
               ),
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: _careLevel,
-              decoration: const InputDecoration(
-                labelText: 'Tingkat Perawatan',
-              ),
+              decoration: const InputDecoration(labelText: 'Perawatan'),
               items: const [
                 DropdownMenuItem(value: 'Mudah', child: Text('Mudah')),
                 DropdownMenuItem(value: 'Sedang', child: Text('Sedang')),
@@ -120,64 +103,60 @@ class _AddBreedPageState extends ConsumerState<AddBreedPage> {
                       if (v != null) setState(() => _careLevel = v);
                     },
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             TextFormField(
-              controller: _lifespanController,
+              controller: _lifespanCtrl,
+              enabled: !_saving,
+              decoration: const InputDecoration(labelText: 'Rata-rata usia'),
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _temperamentCtrl,
               enabled: !_saving,
               decoration: const InputDecoration(
-                labelText: 'Rata-rata Usia',
-                hintText: 'Contoh: 12–15 tahun',
+                labelText: 'Karakter (pisahkan koma)',
+                hintText: 'Ramah, Aktif, Jinak',
               ),
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             TextFormField(
-              controller: _temperamentController,
-              enabled: !_saving,
-              decoration: const InputDecoration(
-                labelText: 'Sifat / Karakter (pisahkan koma)',
-                hintText: 'Contoh: Ramah, Aktif, Cerdas',
-              ),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null,
-            ),
-            const SizedBox(height: 14),
-            TextFormField(
-              controller: _descriptionController,
+              controller: _descCtrl,
               enabled: !_saving,
               maxLines: 3,
               decoration: const InputDecoration(
-                labelText: 'Deskripsi & Tips Perawatan',
+                labelText: 'Deskripsi',
                 alignLabelWithHint: true,
               ),
               validator: (v) => (v == null || v.trim().length < 10)
                   ? 'Minimal 10 karakter'
                   : null,
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             TextFormField(
-              controller: _imageUrlController,
+              controller: _imageCtrl,
               enabled: !_saving,
               decoration: const InputDecoration(
-                labelText: 'URL Foto Kucing (opsional)',
+                labelText: 'URL foto (opsional)',
                 hintText: 'https://...',
               ),
             ),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
+            const SizedBox(height: 20),
+            ElevatedButton(
               onPressed: _saving ? null : _save,
-              icon: _saving
+              child: _saving
                   ? const SizedBox(
-                      width: 18,
                       height: 18,
+                      width: 18,
                       child: CircularProgressIndicator(
-                        strokeWidth: 2.2,
+                        strokeWidth: 2,
                         color: Colors.white,
                       ),
                     )
-                  : const Icon(Icons.cloud_upload_rounded),
-              label: Text(_saving ? 'Menyimpan...' : 'Simpan ke Supabase'),
+                  : const Text('Simpan'),
             ),
           ],
         ),

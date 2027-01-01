@@ -4,9 +4,9 @@ import 'package:catpedia_app/features/cat_pedia/domain/entities/cat_breed.dart';
 import 'package:catpedia_app/features/cat_pedia/domain/repositories/cat_pedia_repository.dart';
 import 'package:catpedia_app/features/cat_pedia/presentation/pages/home_page.dart';
 import 'package:catpedia_app/features/cat_pedia/presentation/providers/cat_pedia_providers.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 class FakeCatPediaRepository implements CatPediaRepository {
   final List<CatBreed> _breeds = [
@@ -17,7 +17,7 @@ class FakeCatPediaRepository implements CatPediaRepository {
       temperament: 'Tenang, Mandiri, Ramah',
       careLevel: 'Mudah',
       lifespan: '12-17 tahun',
-      description: 'Kucing berbulu pendek dan padat dengan pipi bulat.',
+      description: 'Berbulu pendek tebal dengan pipi bulat.',
       imageUrl: '',
       isFavorite: true,
       createdAt: DateTime(2027, 1, 1),
@@ -29,7 +29,7 @@ class FakeCatPediaRepository implements CatPediaRepository {
       temperament: 'Kalem, Manja',
       careLevel: 'Intensif',
       lifespan: '12-16 tahun',
-      description: 'Kucing berbulu panjang mewah.',
+      description: 'Kucing berbulu panjang lebat.',
       imageUrl: '',
       isFavorite: false,
       createdAt: DateTime(2027, 1, 1),
@@ -90,35 +90,33 @@ class FakeCatPediaRepository implements CatPediaRepository {
     required String authorName,
     required int rating,
     required String comment,
-  }) async {
-    return BreedReview(
-      id: 'r1',
-      breedId: breedId,
-      authorName: authorName,
-      rating: rating,
-      comment: comment,
-      createdAt: DateTime.now(),
-    );
-  }
+  }) async => BreedReview(
+    id: 'r1',
+    breedId: breedId,
+    authorName: authorName,
+    rating: rating,
+    comment: comment,
+    createdAt: DateTime.now(),
+  );
 
   @override
   Future<void> deleteReview(String reviewId) async {}
 }
 
 void main() {
-  testWidgets('HomePage renders breeds from repository and filters correctly', (
+  testWidgets('HomePage renders breeds and toggles favorite filter', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(430, 1200);
+    tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final fakeRepo = FakeCatPediaRepository();
-
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [catPediaRepositoryProvider.overrideWithValue(fakeRepo)],
+        overrides: [
+          catPediaRepositoryProvider.overrideWithValue(FakeCatPediaRepository()),
+        ],
         child: MaterialApp(theme: AppTheme.light, home: const HomePage()),
       ),
     );
@@ -129,7 +127,7 @@ void main() {
     expect(find.text('British Shorthair'), findsOneWidget);
     expect(find.text('Persia'), findsOneWidget);
 
-    await tester.tap(find.text('Favorit'));
+    await tester.tap(find.byTooltip('Favorit'));
     await tester.pumpAndSettle();
 
     expect(find.text('British Shorthair'), findsOneWidget);
